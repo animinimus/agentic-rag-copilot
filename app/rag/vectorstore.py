@@ -1,3 +1,4 @@
+from functools import lru_cache
 from typing import List
 from langchain_core.documents import Document
 from langchain_core.vectorstores import VectorStoreRetriever
@@ -8,8 +9,9 @@ from pinecone import Pinecone, ServerlessSpec
 from app.core.config import get_settings
 
 
+@lru_cache(maxsize=1)
 def get_embeddings() -> HuggingFaceEmbeddings:
-    """Initialize and return the local HuggingFace embeddings model."""
+    """Initialize and cache the local HuggingFace embeddings model."""
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 
@@ -28,8 +30,9 @@ def ensure_index_exists(pc: Pinecone, index_name: str, dimension: int = 384) -> 
     )
 
 
+@lru_cache(maxsize=1)
 def get_vectorstore() -> PineconeVectorStore:
-    """Connect to the Pinecone index and return a vector store interface."""
+    """Connect to the Pinecone index and return a cached vector store interface."""
     settings = get_settings()
     pc = Pinecone(api_key=settings.pinecone_api_key)
     ensure_index_exists(pc, settings.pinecone_index_name)
