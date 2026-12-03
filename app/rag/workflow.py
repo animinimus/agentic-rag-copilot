@@ -1,3 +1,4 @@
+from functools import lru_cache
 import os
 from typing import Any, Dict, List
 from langchain_core.documents import Document
@@ -22,8 +23,9 @@ class GradeDocuments(BaseModel):
     )
 
 
+@lru_cache(maxsize=1)
 def get_llm():
-    """Initialize the chat model from application settings."""
+    """Initialize and cache the chat model from application settings."""
     settings = get_settings()
     if settings.groq_api_key:
         return ChatGroq(
